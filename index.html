@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LinkedIn Outreach Assistant</title>
+    <meta name="description" content="Plan, personalize, and track 100 LinkedIn HR connection requests fast." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="container header-inner">
+        <h1>Outreach Assistant</h1>
+        <div class="target">
+          <label for="targetCount">Target</label>
+          <input id="targetCount" type="number" min="1" value="100" />
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="progress">
+        <div class="progress-row">
+          <div>
+            <div class="progress-label">Connection requests sent</div>
+            <div class="progress-stats"><span id="countSent">0</span>/<span id="countTarget">100</span></div>
+          </div>
+          <div class="progress-bar">
+            <div id="progressFill" class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-value" id="kpiTotal">0</div><div class="kpi-label">Total contacts</div></div>
+          <div class="kpi"><div class="kpi-value" id="kpiRequested">0</div><div class="kpi-label">Requested</div></div>
+          <div class="kpi"><div class="kpi-value" id="kpiAccepted">0</div><div class="kpi-label">Accepted</div></div>
+          <div class="kpi"><div class="kpi-value" id="kpiSkipped">0</div><div class="kpi-label">Skipped</div></div>
+        </div>
+      </section>
+
+      <section class="quick-links card">
+        <h2>Quick Search Links</h2>
+        <div class="quick-grid">
+          <a class="quick" target="_blank" rel="noopener" href="https://www.linkedin.com/search/results/people/?keywords=HR%20Recruiter&origin=GLOBAL_SEARCH_HEADER">HR Recruiters</a>
+          <a class="quick" target="_blank" rel="noopener" href="https://www.linkedin.com/search/results/people/?keywords=Talent%20Acquisition&origin=GLOBAL_SEARCH_HEADER">Talent Acquisition</a>
+          <a class="quick" target="_blank" rel="noopener" href="https://www.linkedin.com/search/results/people/?keywords=HR%20Manager&origin=GLOBAL_SEARCH_HEADER">HR Managers</a>
+          <a class="quick" target="_blank" rel="noopener" href="https://www.linkedin.com/search/results/people/?keywords=Recruiter%20MNC&origin=GLOBAL_SEARCH_HEADER">MNC Recruiters</a>
+        </div>
+        <p class="hint">Open a search, then for each profile: click "Add" below and paste details. This app never automates LinkedIn; it helps you move ultra fast manually with tracking and 1-click message copy.</p>
+      </section>
+
+      <section class="add-contact card">
+        <h2>Add Contact</h2>
+        <form id="addForm" class="grid">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" type="text" placeholder="e.g., Priya Sharma" required />
+          </div>
+          <div class="field">
+            <label for="company">Company</label>
+            <input id="company" type="text" placeholder="e.g., Google" />
+          </div>
+          <div class="field">
+            <label for="role">Role</label>
+            <input id="role" type="text" placeholder="e.g., HR, TA, Recruiter" />
+          </div>
+          <div class="field">
+            <label for="url">LinkedIn URL</label>
+            <input id="url" type="url" placeholder="https://www.linkedin.com/in/..." />
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn primary">Add</button>
+            <button id="bulkAddBtn" type="button" class="btn">Bulk add</button>
+          </div>
+        </form>
+        <dialog id="bulkDialog">
+          <form method="dialog" class="bulk-form">
+            <h3>Bulk Add</h3>
+            <p>Paste one per line: Name | Company | Role | URL</p>
+            <textarea id="bulkText" rows="8" placeholder="Priya Sharma | Google | Talent Acquisition | https://www.linkedin.com/in/...\nRohan Mehta | Microsoft | HR | https://www.linkedin.com/in/... "></textarea>
+            <div class="dialog-actions">
+              <button id="bulkCancel" class="btn">Cancel</button>
+              <button id="bulkConfirm" class="btn primary">Add Contacts</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+
+      <section class="templates card">
+        <h2>Message Templates</h2>
+        <div class="template-controls">
+          <select id="templateSelect"></select>
+          <button id="saveTemplate" class="btn">Save changes</button>
+        </div>
+        <textarea id="templateText" rows="6"></textarea>
+        <p class="hint">Variables: {firstName}, {company}, {role}, {yourRole}, {mutualContext}</p>
+      </section>
+
+      <section class="list card">
+        <div class="list-header">
+          <h2>Contacts</h2>
+          <div class="list-actions">
+            <button id="exportJson" class="btn">Export JSON</button>
+            <button id="exportCsv" class="btn">Export CSV</button>
+            <label class="import-label btn">
+              Import JSON
+              <input id="importJson" type="file" accept="application/json" hidden />
+            </label>
+            <label class="import-label btn">
+              Import CSV
+              <input id="importCsv" type="file" accept="text/csv" hidden />
+            </label>
+          </div>
+        </div>
+        <div class="filters">
+          <input id="search" type="search" placeholder="Search name/company/role" />
+          <select id="statusFilter">
+            <option value="">All statuses</option>
+            <option value="none">Not contacted</option>
+            <option value="requested">Requested</option>
+            <option value="accepted">Accepted</option>
+            <option value="skipped">Skipped</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="contactsTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Company</th>
+                <th>Role</th>
+                <th>Profile</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="contactsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="container">
+        <span>Built for fast, compliant outreach. No automation.</span>
+      </div>
+    </footer>
+
+    <template id="rowTemplate">
+      <tr>
+        <td class="name"></td>
+        <td class="company"></td>
+        <td class="role"></td>
+        <td class="profile"><a class="link" target="_blank" rel="noopener">Open</a></td>
+        <td class="status-cell">
+          <select class="status">
+            <option value="none">Not contacted</option>
+            <option value="requested">Requested</option>
+            <option value="accepted">Accepted</option>
+            <option value="skipped">Skipped</option>
+          </select>
+        </td>
+        <td class="row-actions">
+          <button class="btn small copy">Copy note</button>
+          <button class="btn small danger remove">Remove</button>
+        </td>
+      </tr>
+    </template>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
